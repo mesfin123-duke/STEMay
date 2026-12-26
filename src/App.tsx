@@ -1,5 +1,6 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
-import { ArrowRight, Atom, BookOpen, Bot, Box, BrainCircuit, CheckCircle2, ChevronRight, CircleUserRound, Code2, Cpu, Globe2, GraduationCap, Lightbulb, LogOut, Menu, Radio, Rocket, School, Sparkles, UserPlus, Users, Wrench, X, PlayCircle, LockKeyhole, Mail, Eye, EyeOff } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
+import { ArrowRight, Atom, BookOpen, Bot, Box, BrainCircuit, CheckCircle2, ChevronRight, CircleUserRound, Code2, Cpu, Globe2, Lightbulb, LogOut, Menu, Radio, Rocket, School, Sparkles, Wrench, X, PlayCircle, LockKeyhole, Mail, Eye, EyeOff } from 'lucide-react'
 import { supabase, supabaseReady } from './lib/supabase'
 import type { Session } from '@supabase/supabase-js'
 
