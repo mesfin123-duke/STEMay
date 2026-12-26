@@ -128,7 +128,18 @@ function App() {
   const [schoolCity,setSchoolCity] = useState('')
   const [schoolRegion,setSchoolRegion] = useState('')
   const [schoolType,setSchoolType] = useState('Government')
-  const [schoolInfo,setSchoolInfo] = useState<{name:string;status:string;city:string;region:string}|null>(null)
+  const [schoolInfo,setSchoolInfo] = useState<{id:string;name:string;status:string;city:string;region:string}|null>(null)
+  const [schoolClasses,setSchoolClasses] = useState<Array<{id:string;name:string;grade_level:string}>>([])
+  const [schoolMembers,setSchoolMembers] = useState<Array<{id:string;full_name:string;email:string|null;role:string;grade_level:string|null;class_id:string|null}>>([])
+  const [className,setClassName] = useState('')
+  const [classGrade,setClassGrade] = useState('Grade 1')
+  const [memberName,setMemberName] = useState('')
+  const [memberEmail,setMemberEmail] = useState('')
+  const [memberRole,setMemberRole] = useState<'teacher'|'student'>('teacher')
+  const [memberGrade,setMemberGrade] = useState('')
+  const [memberClass,setMemberClass] = useState('')
+  const [schoolBusy,setSchoolBusy] = useState(false)
+  const [schoolMessage,setSchoolMessage] = useState('')
   const [email,setEmail] = useState('')
   const [password,setPassword] = useState('')
   const [showPassword,setShowPassword] = useState(false)
@@ -153,12 +164,48 @@ function App() {
     let active = true
     const loadSchool = async () => {
       if (!session || userRole !== 'school_admin' || !supabase) { setSchoolInfo(null); return }
-      const {data} = await supabase.from('schools').select('name,status,city,region').eq('owner_id',session.user.id).maybeSingle()
+      const {data} = await supabase.from('schools').select('id,name,status,city,region').eq('owner_id',session.user.id).maybeSingle()
       if (active) setSchoolInfo(data || null)
     }
     void loadSchool()
     return () => { active = false }
   },[session,userRole])
+
+  useEffect(() => {
+    let active = true
+    const loadWorkspace = async () => {
+      if (!session || userRole !== 'school_admin' || !schoolInfo || schoolInfo.status !== 'approved' || !supabase) { setSchoolClasses([]); setSchoolMembers([]); return }
+      const [classesResult,membersResult] = await Promise.all([
+        supabase.from('school_classes').select('id,name,grade_level').eq('school_id',schoolInfo.id).order('created_at',{ascending:false}),
+        supabase.from('school_members').select('id,full_name,email,role,grade_level,class_id').eq('school_id',schoolInfo.id).order('created_at',{ascending:false})
+      ])
+      if (!active) return
+      if (!classesResult.error) setSchoolClasses(classesResult.data || [])
+      if (!membersResult.error) setSchoolMembers(membersResult.data || [])
+    }
+    void loadWorkspace()
+    return () => { active = false }
+  },[session,userRole,schoolInfo])
+
+  const addSchoolClass = async (event:FormEvent) => {
+    event.preventDefault()
+    if (!supabase || !schoolInfo) return
+    setSchoolBusy(true); setSchoolMessage('')
+    const {error} = await supabase.from('school_classes').insert({school_id:schoolInfo.id,name:className.trim(),grade_level:classGrade})
+    if (error) setSchoolMessage(error.message)
+    else { setClassName(''); setSchoolMessage('Class created successfully.'); const {data} = await supabase.from('school_classes').select('id,name,grade_level').eq('school_id',schoolInfo.id).order('created_at',{ascending:false}); setSchoolClasses(data || []) }
+    setSchoolBusy(false)
+  }
+
+  const addSchoolMember = async (event:FormEvent) => {
+    event.preventDefault()
+    if (!supabase || !schoolInfo) return
+    setSchoolBusy(true); setSchoolMessage('')
+    const {error} = await supabase.from('school_members').insert({school_id:schoolInfo.id,full_name:memberName.trim(),email:memberEmail.trim() || null,role:memberRole,grade_level:memberRole === 'student' ? memberGrade : null,class_id:memberClass || null})
+    if (error) setSchoolMessage(error.message)
+    else { setMemberName(''); setMemberEmail(''); setMemberGrade(''); setMemberClass(''); setSchoolMessage('Person added to the school roster.'); const {data} = await supabase.from('school_members').select('id,full_name,email,role,grade_level,class_id').eq('school_id',schoolInfo.id).order('created_at',{ascending:false}); setSchoolMembers(data || []) }
+    setSchoolBusy(false)
+  }
 
   const filteredLessons = useMemo(() => lessons.filter(item => filter === 'All' || item.category === filter),[filter])
 
@@ -206,7 +253,7 @@ function App() {
 
     {mobileDashboard && session ? <main className="dashboard-page wrap">
       <div className="dashboard-welcome"><div><span className="kicker">{t.dashboard}</span><h1>{t.welcome}, <em>{displayName}!</em></h1><p>{userRole==='school_admin'?'Manage your school’s STEMay registration and, after verification, invite teachers and learners.':userRole==='teacher'?t.teacherText:userRole==='parent'?t.parentText:t.studentText}</p></div><button className="btn secondary" onClick={signOut}><LogOut size={16}/>{t.signOut}</button></div>
-      {userRole === 'school_admin' ? <section className="school-account-panel"><div className="school-account-icon"><School size={28}/></div><div><span className="kicker">SCHOOL REGISTRATION</span><h2>{schoolInfo?.name || session.user.user_metadata?.school_name || 'Your school'}</h2><p>{schoolInfo?.city || session.user.user_metadata?.school_city || ''}{schoolInfo?.region ? `, ${schoolInfo.region}` : ''}</p><span className={`school-status ${schoolInfo?.status === 'approved' ? 'approved' : ''}`}>{schoolInfo?.status === 'approved' ? 'Verified school' : 'Registration submitted · Pending verification'}</span><p className="school-status-note">STEMay will review your school details before enabling school management features.</p></div></section> : <div className="dashboard-stats"><article><BookOpen/><strong>08</strong><span>{t.completed}</span></article><article><Rocket/><strong>03</strong><span>{t.saved}</span></article><article><CheckCircle2/><strong>01</strong><span>{t.progress}</span></article></div>}
+      {userRole === 'school_admin' ? <section className="school-account-panel"><div className="school-account-icon"><School size={28}/></div><div><span className="kicker">SCHOOL REGISTRATION</span><h2>{schoolInfo?.name || session.user.user_metadata?.school_name || 'Your school'}</h2><p>{schoolInfo?.city || session.user.user_metadata?.school_city || ''}{schoolInfo?.region ? `, ${schoolInfo.region}` : ''}</p><span className={`school-status ${schoolInfo?.status === 'approved' ? 'approved' : ''}`}>{schoolInfo?.status === 'approved' ? 'Verified school' : 'Registration submitted · Pending verification'}</span><p className="school-status-note">{schoolInfo?.status === 'approved' ? 'Your school is verified. You can now organise classes and maintain your teacher and learner roster.' : 'STEMay will review your school details before enabling school management features.'}</p></div></section>{schoolInfo?.status === 'approved' ? <section className="school-workspace"><div className="school-workspace-heading"><div><span className="kicker">SCHOOL MANAGEMENT</span><h2>Your school workspace</h2><p>Create classes and keep a school roster. Adding a roster entry does not yet create a login account or send an invitation.</p></div><span className="school-count">{schoolMembers.length} people · {schoolClasses.length} classes</span></div><div className="school-management-grid"><form className="school-management-card" onSubmit={addSchoolClass}><span className="kicker">CLASSROOMS</span><h3>Create a class</h3><label>Class name<input value={className} onChange={e=>setClassName(e.target.value)} required placeholder="e.g. Grade 7 - A"/></label><label>Grade level<select value={classGrade} onChange={e=>setClassGrade(e.target.value)}>{Array.from({length:12},(_,i)=>'Grade '+(i+1)).map(g=><option key={g}>{g}</option>)}</select></label><button className="btn primary" disabled={schoolBusy}>{schoolBusy?'Saving…':'Create class'}</button></form><form className="school-management-card" onSubmit={addSchoolMember}><span className="kicker">SCHOOL ROSTER</span><h3>Add teacher or learner</h3><label>Full name<input value={memberName} onChange={e=>setMemberName(e.target.value)} required placeholder="Full name"/></label><label>Email (optional)<input type="email" value={memberEmail} onChange={e=>setMemberEmail(e.target.value)} placeholder="name@example.com"/></label><label>Role<select value={memberRole} onChange={e=>setMemberRole(e.target.value as 'teacher'|'student')}><option value="teacher">Teacher</option><option value="student">Student</option></select></label>{memberRole === 'student' && <label>Grade level<input value={memberGrade} onChange={e=>setMemberGrade(e.target.value)} placeholder="e.g. Grade 7"/></label>}<label>Class (optional)<select value={memberClass} onChange={e=>setMemberClass(e.target.value)}><option value="">Not assigned</option>{schoolClasses.map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><button className="btn primary" disabled={schoolBusy || (schoolClasses.length===0 && memberRole==='student')}>{schoolBusy?'Saving…':'Add to roster'}</button>{memberRole==='student' && schoolClasses.length===0 && <p className="school-inline-help">Create a class first before adding learners.</p>}</form></div>{schoolMessage && <p className="school-inline-message" role="status">{schoolMessage}</p>}<div className="school-management-grid"><div className="school-management-card"><span className="kicker">CLASSES</span><h3>Class list</h3>{schoolClasses.length ? <ul className="school-roster-list">{schoolClasses.map(item=><li key={item.id}><strong>{item.name}</strong><span>{item.grade_level}</span></li>)}</ul> : <p>No classes created yet.</p>}</div><div className="school-management-card"><span className="kicker">TEACHERS & LEARNERS</span><h3>School roster</h3>{schoolMembers.length ? <ul className="school-roster-list">{schoolMembers.map(item=><li key={item.id}><strong>{item.full_name}</strong><span>{item.role} · {item.grade_level || schoolClasses.find(c=>c.id===item.class_id)?.name || 'Not assigned'}</span></li>)}</ul> : <p>No people added yet.</p>}</div></div></section> : null} : <div className="dashboard-stats"><article><BookOpen/><strong>08</strong><span>{t.completed}</span></article><article><Rocket/><strong>03</strong><span>{t.saved}</span></article><article><CheckCircle2/><strong>01</strong><span>{t.progress}</span></article></div>}
       <div className="dashboard-panel"><div className="panel-heading"><div><span className="kicker">{userRole==='teacher'?t.roleTeacher:userRole==='parent'?t.roleParent:t.roleStudent}</span><h2>{t.continue}</h2></div><button className="text-link" onClick={()=>setMobileDashboard(false)}>{t.explore} <ArrowRight size={15}/></button></div><div className="lesson-grid compact">{lessons.slice(0,3).map(item=><LessonCard key={item.id} lesson={item} onOpen={startLesson} label={t.openLesson}/>)}</div></div>
       <p className="privacy-note"><LockKeyhole size={15}/>{t.accountNotice} {t.accountHelp}</p>
     </main> : activeLesson ? <main className="lesson-detail wrap">
