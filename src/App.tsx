@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, BookOpen, Box, BrainCircuit, CheckCircle2, ChevronDown, Globe2, Menu, Rocket, School, Sparkles, Wrench, X } from 'lucide-react'
+import { ArrowRight, BookOpen, Box, BrainCircuit, CheckCircle2, Globe2, Menu, Rocket, School, Sparkles, Wrench, X } from 'lucide-react'
 
 type Language = 'en' | 'am' | 'om'
 const copy = {
