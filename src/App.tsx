@@ -5,7 +5,7 @@ import { supabase, supabaseReady } from './lib/supabase'
 import type { Session } from '@supabase/supabase-js'
 
 type Language = 'en' | 'am' | 'om'
-type Role = 'student' | 'teacher' | 'parent'
+type Role = 'student' | 'teacher' | 'parent' | 'school_admin'
 type Lesson = { id: number; title: string; level: string; age: string; category: string; duration: string; description: string; icon: typeof Atom }
 
 const translations = {
@@ -123,6 +123,12 @@ function App() {
   const [authMode,setAuthMode] = useState<'signin'|'signup'>('signin')
   const [role,setRole] = useState<Role>('student')
   const [name,setName] = useState('')
+  const [schoolName,setSchoolName] = useState('')
+  const [schoolPhone,setSchoolPhone] = useState('')
+  const [schoolCity,setSchoolCity] = useState('')
+  const [schoolRegion,setSchoolRegion] = useState('')
+  const [schoolType,setSchoolType] = useState('Government')
+  const [schoolInfo,setSchoolInfo] = useState<{name:string;status:string;city:string;region:string}|null>(null)
   const [email,setEmail] = useState('')
   const [password,setPassword] = useState('')
   const [showPassword,setShowPassword] = useState(false)
@@ -143,6 +149,17 @@ function App() {
     return () => subscription.unsubscribe()
   },[])
 
+  useEffect(() => {
+    let active = true
+    const loadSchool = async () => {
+      if (!session || userRole !== 'school_admin' || !supabase) { setSchoolInfo(null); return }
+      const {data} = await supabase.from('schools').select('name,status,city,region').eq('owner_id',session.user.id).maybeSingle()
+      if (active) setSchoolInfo(data || null)
+    }
+    void loadSchool()
+    return () => { active = false }
+  },[session,userRole])
+
   const filteredLessons = useMemo(() => lessons.filter(item => filter === 'All' || item.category === filter),[filter])
 
   const openAuth = (mode:'signin'|'signup') => {
@@ -158,7 +175,7 @@ function App() {
       if (authMode === 'signup') {
         const {data,error} = await supabase.auth.signUp({
           email,password,
-          options:{data:{full_name:name,role,preferred_language:lang}}
+          options:{data:{full_name:name,role,preferred_language:lang,...(role === 'school_admin' ? {school_name:schoolName,school_phone:schoolPhone,school_city:schoolCity,school_region:schoolRegion,school_type:schoolType} : {})}}
         })
         if (error) throw error
         if (data.session) { setSession(data.session); setAuthOpen(false) }
@@ -188,8 +205,8 @@ function App() {
     </header>
 
     {mobileDashboard && session ? <main className="dashboard-page wrap">
-      <div className="dashboard-welcome"><div><span className="kicker">{t.dashboard}</span><h1>{t.welcome}, <em>{displayName}!</em></h1><p>{userRole==='teacher'?t.teacherText:userRole==='parent'?t.parentText:t.studentText}</p></div><button className="btn secondary" onClick={signOut}><LogOut size={16}/>{t.signOut}</button></div>
-      <div className="dashboard-stats"><article><BookOpen/><strong>08</strong><span>{t.completed}</span></article><article><Rocket/><strong>03</strong><span>{t.saved}</span></article><article><CheckCircle2/><strong>01</strong><span>{t.progress}</span></article></div>
+      <div className="dashboard-welcome"><div><span className="kicker">{t.dashboard}</span><h1>{t.welcome}, <em>{displayName}!</em></h1><p>{userRole==='school_admin'?'Manage your school’s STEMay registration and, after verification, invite teachers and learners.':userRole==='teacher'?t.teacherText:userRole==='parent'?t.parentText:t.studentText}</p></div><button className="btn secondary" onClick={signOut}><LogOut size={16}/>{t.signOut}</button></div>
+      {userRole === 'school_admin' ? <section className="school-account-panel"><div className="school-account-icon"><School size={28}/></div><div><span className="kicker">SCHOOL REGISTRATION</span><h2>{schoolInfo?.name || session.user.user_metadata?.school_name || 'Your school'}</h2><p>{schoolInfo?.city || session.user.user_metadata?.school_city || ''}{schoolInfo?.region ? `, ${schoolInfo.region}` : ''}</p><span className={`school-status ${schoolInfo?.status === 'approved' ? 'approved' : ''}`}>{schoolInfo?.status === 'approved' ? 'Verified school' : 'Registration submitted · Pending verification'}</span><p className="school-status-note">STEMay will review your school details before enabling school management features.</p></div></section> : <div className="dashboard-stats"><article><BookOpen/><strong>08</strong><span>{t.completed}</span></article><article><Rocket/><strong>03</strong><span>{t.saved}</span></article><article><CheckCircle2/><strong>01</strong><span>{t.progress}</span></article></div>}
       <div className="dashboard-panel"><div className="panel-heading"><div><span className="kicker">{userRole==='teacher'?t.roleTeacher:userRole==='parent'?t.roleParent:t.roleStudent}</span><h2>{t.continue}</h2></div><button className="text-link" onClick={()=>setMobileDashboard(false)}>{t.explore} <ArrowRight size={15}/></button></div><div className="lesson-grid compact">{lessons.slice(0,3).map(item=><LessonCard key={item.id} lesson={item} onOpen={startLesson} label={t.openLesson}/>)}</div></div>
       <p className="privacy-note"><LockKeyhole size={15}/>{t.accountNotice} {t.accountHelp}</p>
     </main> : activeLesson ? <main className="lesson-detail wrap">
@@ -216,7 +233,7 @@ function App() {
     <footer><div className="wrap footer-inner"><a className="brand footer-brand" href="#"><span className="brand-mark"><Sparkles size={20}/></span><span>STEM<span className="brand-y">ay</span><small>BUILD · EXPLORE · INVENT</small></span></a><p>{t.footer}</p><a className="footer-email" href="mailto:mesfinmeskle36@gmail.com">mesfinmeskle36@gmail.com</a><span>© {new Date().getFullYear()} STEMay</span></div></footer>
 
     {authOpen && <div className="auth-overlay" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setAuthOpen(false)}}><section className="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-title"><button className="auth-close" onClick={()=>setAuthOpen(false)} aria-label="Close"><X/></button><div className="auth-brand"><span className="brand-mark"><Sparkles/></span><span>STEM<span className="brand-y">ay</span></span></div><span className="kicker">{authMode==='signup'?'JOIN THE MAKER COMMUNITY':'YOUR LEARNING JOURNEY'}</span><h2 id="auth-title">{authMode==='signup'?t.signUpTitle:t.signInTitle}</h2><p>{authMode==='signup'?t.signUpText:t.signInText}</p><form onSubmit={submitAuth}>
-      {authMode==='signup' && <><label>{t.fullName}<input value={name} onChange={e=>setName(e.target.value)} required minLength={2} autoComplete="name" placeholder="Your name"/></label><label>{t.accountType}<select value={role} onChange={e=>setRole(e.target.value as Role)}><option value="student">{t.student}</option><option value="teacher">{t.teacher}</option><option value="parent">{t.parent}</option></select></label></>}
+      {authMode==='signup' && <><label>{t.fullName}<input value={name} onChange={e=>setName(e.target.value)} required minLength={2} autoComplete="name" placeholder="Your name"/></label><label>{t.accountType}<select value={role} onChange={e=>setRole(e.target.value as Role)}><option value="student">{t.student}</option><option value="teacher">{t.teacher}</option><option value="parent">{t.parent}</option><option value="school_admin">School / Institution</option></select></label>{role === 'school_admin' && <><label>School / Institution name<input value={schoolName} onChange={e=>setSchoolName(e.target.value)} required minLength={2} placeholder="Enter official school name"/></label><label>School phone number<input type="tel" value={schoolPhone} onChange={e=>setSchoolPhone(e.target.value)} required placeholder="+251…"/></label><div className="school-form-row"><label>City / Town<input value={schoolCity} onChange={e=>setSchoolCity(e.target.value)} required placeholder="e.g. Jimma"/></label><label>Region<input value={schoolRegion} onChange={e=>setSchoolRegion(e.target.value)} required placeholder="e.g. Oromia"/></label></div><label>Institution type<select value={schoolType} onChange={e=>setSchoolType(e.target.value)}><option>Government</option><option>Private</option><option>Community</option><option>Other</option></select></label><p className="auth-help"><LockKeyhole size={14}/>School registrations are reviewed by STEMay before school-management access is activated.</p></>}</>}
       <label>{t.email}<span className="field-icon"><Mail size={16}/><input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com"/></span></label>
       <label>{t.password}<span className="field-icon"><LockKeyhole size={16}/><input type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} autoComplete={authMode==='signup'?'new-password':'current-password'} placeholder="At least 6 characters"/><button type="button" className="password-toggle" onClick={()=>setShowPassword(!showPassword)} aria-label="Toggle password">{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></span></label>
       {authMode==='signup' && <p className="auth-help"><LockKeyhole size={14}/>{t.accountHelp}</p>}
