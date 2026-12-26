@@ -296,3 +296,17 @@ body{
 .video-frame{width:min(100%,420px);justify-self:center;aspect-ratio:9/16;max-height:560px;overflow:hidden;border-radius:24px;background:#173f30;box-shadow:0 24px 60px #233d2526;border:7px solid #fff}
 .video-frame iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:700px){.video-layout{grid-template-columns:1fr;gap:28px}.video-copy{text-align:center}.video-copy p{margin-left:auto;margin-right:auto}.video-frame{width:min(100%,340px);max-height:500px}}
+
+/* School / institution registration */
+.school-actions{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.school-contact{color:#e4efc9;text-decoration:none;font-size:11px;font-weight:800}
+.school-contact:hover{text-decoration:underline}
+.school-form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.school-account-panel{display:flex;align-items:flex-start;gap:22px;margin:24px 0;padding:30px;border:1px solid rgba(255,255,255,.9);border-radius:24px;background:rgba(255,255,255,.66);box-shadow:0 20px 50px rgba(39,67,40,.08);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.school-account-icon{width:58px;height:58px;flex:0 0 58px;display:grid;place-items:center;border-radius:18px;background:#e9f0d7;color:#58743a}
+.school-account-panel h2{font:700 25px 'Space Grotesk';color:#214432;margin:9px 0}
+.school-account-panel p{font-size:12px;color:#748479;line-height:1.65;margin:0 0 10px}
+.school-status{display:inline-flex;padding:8px 12px;border-radius:30px;background:#fff1d9;color:#8a642b;font-size:10px;font-weight:800}
+.school-status.approved{background:#e5f2dc;color:#456d36}
+.school-account-panel .school-status-note{margin-top:13px;font-size:11px}
+@media(max-width:620px){.school-actions{margin-left:68px;align-items:flex-start;flex-direction:column;gap:13px}.school-form-row{grid-template-columns:1fr}.school-account-panel{padding:22px;gap:14px;flex-direction:column}}
