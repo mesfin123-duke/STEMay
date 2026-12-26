@@ -25,3 +25,46 @@ footer{border-top:1px solid #e8ecdf}.footer-inner>span{font-variant-numeric:tabu
 @media(max-width:850px){.hero:before{inset:0 -18px 15px}.hero-art{filter:none}}
 @media(max-width:620px){.hero:before{inset:0 -9px 10px;border-radius:28px}.hero{padding-left:7px;padding-right:7px}.hero-art{transform:scale(.84);transform-origin:top center;margin-bottom:-45px}.path-card:hover,.steps article:hover{transform:none}.school-band{padding:42px 0}.nav-links{box-shadow:0 18px 40px #1c49371f}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Modern 2026 refinement: clearer hierarchy, depth and tactile interactions */
+:root{scroll-padding-top:88px}
+.nav{position:sticky;top:0;height:78px;padding-inline:18px;width:min(1200px,calc(100% - 28px));margin:0 auto;background:#fbfaf5eF;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-bottom:1px solid #e8ecdf;box-shadow:0 8px 24px #213b2608}
+.hero{padding-top:46px;padding-bottom:72px}
+.hero:before{inset:12px -24px 28px;background:linear-gradient(125deg,#fffefa 0%,#f7f8ed 54%,#eaf1d8 100%);border:1px solid #edf0e2;box-shadow:0 28px 80px #344d2612}
+.hero-copy{position:relative;z-index:2;padding:18px 0 18px 18px}
+.eyebrow{width:max-content;max-width:100%;padding:9px 13px;border:1px solid #e7edcf;background:#f4f7e9;border-radius:30px;font-size:9px;letter-spacing:1.65px}
+.eyebrow span{width:7px;height:7px;border-radius:50%;box-shadow:0 0 0 4px #dfe9bd}
+h1{font-size:clamp(48px,5.8vw,76px);line-height:1.02;letter-spacing:-4.5px;margin-top:27px}
+.hero-copy>p{font-size:16px;line-height:1.85}
+.primary{padding:16px 23px}
+.secondary{background:#ffffff85}
+.hero-art{animation:art-arrive .8s both}
+@keyframes art-arrive{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.floating-card{border-radius:17px;border-color:#ffffff;box-shadow:0 15px 40px #203d261c}
+.card-top{animation:float-soft 5s ease-in-out infinite}
+.card-bottom{animation:float-soft 5.8s ease-in-out infinite reverse}
+@keyframes float-soft{0%,100%{translate:0 0}50%{translate:0 -7px}}
+.pathways{padding-top:104px;padding-bottom:104px}
+.section-heading{margin-bottom:54px}
+.section-heading .kicker{display:inline-flex;align-items:center;gap:9px;padding:8px 12px;border-radius:30px;background:#e8efd7;color:#71862e}
+.section-heading .kicker:before,.section-heading .kicker:after{content:"";width:14px;height:1px;background:#a6b96b}
+.section-heading h2{font-size:clamp(34px,4.2vw,48px);letter-spacing:-2px}
+.path-card{min-height:350px;padding:38px}
+.path-card h3{font-size:28px;line-height:1.15;max-width:360px}
+.path-icon{width:58px;height:58px;border-radius:18px}
+.path-card .grade{display:inline-flex;padding:7px 10px;border-radius:20px;background:#ffffff75}
+.tags span{font-size:10px;padding:8px 11px}
+.how-section{padding-top:105px;padding-bottom:110px}
+.steps{gap:22px}
+.steps article{padding:30px 24px 24px;min-height:230px}
+.steps article>span{top:23px;right:25px}
+.step-icon{width:60px;height:60px;border-radius:19px}
+.steps h3{font-size:22px}
+.school-band{padding:64px 0}
+.school-inner h2{font-size:clamp(27px,3vw,36px);max-width:680px}
+.school-inner p{font-size:13px;line-height:1.7}
+.light{padding:16px 22px}
+footer{padding:34px 0}
+@media(max-width:850px){.nav{height:72px}.hero{padding-top:34px}.hero-copy{padding-left:8px}.hero:before{inset:8px -14px 20px}.pathways,.how-section{padding-top:78px;padding-bottom:78px}}
+@media(max-width:620px){:root{scroll-padding-top:72px}.nav{width:100%;padding-inline:17px;border-radius:0}.hero{padding-top:28px;padding-bottom:48px}.hero:before{inset:5px -3px 18px;border-radius:26px}h1{font-size:clamp(43px,12vw,56px);letter-spacing:-3.2px}.eyebrow{font-size:7px;letter-spacing:1.2px;padding:8px 10px}.hero-art{animation:none}.pathways,.how-section{padding-top:68px;padding-bottom:68px}.section-heading h2{font-size:32px;letter-spacing:-1.2px}.path-card{padding:26px;min-height:330px}.steps article{min-height:0;padding:27px 22px 20px}.school-band{padding:46px 0}}
